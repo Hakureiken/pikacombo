@@ -1,0 +1,10 @@
+https://tcgdex.dev/rest/card
+https://www.prisma.io/docs/orm/overview/databases/postgresql
+https://pocket.limitlesstcg.com/cards/
+
+FEU : Buldozer, fer, sath, rebecca, colleen, khali, spectra, raoq Theodora, deragron, Yuji itadori (feu), satoru gojo (feu), Triss (feu), Geralt (feu), karuel et lanoah, vendhan, patrick, alice, carlos, nora, karnal, douglas, ken (feu), masha, bael, baleygr, bellenus, xiong fei, okeanos, tesarion, raki, kumar, velajuel, mei hou wang, rica, juno, rakan, zaiross, vanessa Hemos, megan, mina, vigor, icaru, dagora, elucia 
+EAU : Gideon, agatsuma zen'itsu (eau), kamado nezuko (eau), lamiella, solvark, geralt (eau), ramael et judiah, jeongnam, brita, lionel, zibala, manon, minato, liam, aaliyah, miles, shizuka, moore, haegang, belial, bolverk, abelio, josephine, amelia, mo long, bastet, poseidon, theomars, alicia, woosa, beth, chandra, ariel, shi hou, chow, anavel, praha, taor, sigmaru, verad, camille 
+VENT : Grue, roid, shakan, bernard, shannon agatsuma zen'itsu (vent), himejima gyomei, orphina, nobara kugisaki (vent), 570RM, henrik, sadiel et zeryah, byungchul, layla, angela, rylei, oliver, momo, giou, kashmir, cheongpung, savannah, mephisto, odin, taranys, diana, hathor, triton, akhamamir, tiana, pungbaek, ethna, eladriel, xing zhe, leo, charlotte, seara, lagmaron, teshar, jamire, katarina 
+LIGHT : Foreur, prom, linda, darion, eshir, belladeon Jeanne, Akroma 
+DARK : Robot, zinc, thrain, miho, jultan, kro Megumi fushiguro (dark), ryomen sukuna, gapsu, eirgar, veromos, trinity 
+pour les 4nat, considère que je les ai tous (pour les eau, feu, vent)

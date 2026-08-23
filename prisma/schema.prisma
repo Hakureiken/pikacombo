@@ -1,0 +1,208 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["relationJoins"]
+}
+
+datasource db {
+  provider = "postgresql"  // Ou "sqlite" / "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String          @id @default(cuid())
+  name          String?
+  email         String          @unique
+  emailVerified DateTime?
+  image         String?
+  toggle        Boolean         @default(false)
+  UserCard      UserCard[]
+  decks         DeckCard[]
+  accounts      Account[]
+  sessions      Session[]
+  // Optional for WebAuthn support
+  Authenticator Authenticator[]
+ 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+ 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+ 
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+ 
+  @@id([provider, providerAccountId])
+}
+ 
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+ 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+ 
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+ 
+  @@id([identifier, token])
+}
+ 
+// Optional for WebAuthn support
+model Authenticator {
+  credentialID         String  @unique
+  userId               String
+  providerAccountId    String
+  credentialPublicKey  String
+  counter              Int
+  credentialDeviceType String
+  credentialBackedUp   Boolean
+  transports           String?
+ 
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+ 
+  @@id([userId, credentialID])
+}
+
+model Set {
+  id          String    @id
+  logo        String
+  name        String
+  symbol      String
+  cardCount   Json
+
+  cards       Cards[] @relation(name:"card_set")
+}
+
+model Cards {
+  id              String      @id
+  category        String?   
+  illustrator     String?
+  image           String      @default("")
+  localId         String      @default("")
+  name            String      @default("")
+  rarityName      String?
+  setId           String?
+  variants        Json?
+  effect          String?
+  trainerType     String?
+  hp              Int?   
+  typesName       String?
+  evolveFrom      String?   // peut-être passer ça en relation interne?
+  stage           String?   
+  suffix          String?   
+  abilityName     String?
+  attacks         Attack[]
+  weaknessesName  String?
+  retreat         Int?    
+  boosters        Booster[]
+
+  rarity          Rarity?     @relation(fields: [rarityName], references: [name])
+  type            Type?       @relation(fields: [typesName], references: [name], name:"card_types")
+  weakness        Type?       @relation(fields: [weaknessesName], references: [name], name:"card_weaknesses")
+  set             Set?        @relation(fields: [setId], references: [id], name:"card_set")
+  ability         Ability?    @relation(fields: [abilityName], references: [name], name:"card_ability")
+  // booster         Booster?   @relation(fields: [boosterId], references: [id], name:"card_booster")
+  userCard        UserCard[]
+  decks           DeckCard[]
+
+  createdAt       DateTime    @default(now())
+}
+
+model Ability {
+  id        Int       @id @default(autoincrement())
+  type      String    @default("")
+  name      String    @unique() @default("")
+  effect    String    @default("")
+
+  cards     Cards[]   @relation(name:"card_ability")
+
+  @@unique([type, name, effect]) // clé composite pour l’unicité
+}
+
+model Attack {
+  id        Int     @id @default(autoincrement())
+  cost      Json?   
+  name      String  @default("")
+  effect    String  @default("")
+  damage    String? @default("")
+
+  cards  Cards[]
+
+  @@unique([name, damage, effect]) // clé composite pour l’unicité
+}
+
+model Booster {
+  id    String      @id
+  name  String
+
+  cards Cards[]
+}
+
+model Type {
+  id    String                  @id @default(uuid())
+  name  String                  @unique
+  // cardsAsType       Card[]      @relation(name: "card_type")
+  // cardsAsWeakness   Card[]      @relation(name: "card_weakness")
+  cardsAsTypes      Cards[]     @relation(name: "card_types")
+  cardsAsWeaknesses Cards[]     @relation(name: "card_weaknesses")
+}
+
+model Rarity {
+  id    String            @id @default(uuid())
+  name  String            @unique
+  image String?
+
+  cards Cards[]
+}
+
+model Deck {
+  id          String      @id @default(uuid())
+  name        String
+  description String?
+  createdAt   DateTime    @default(now())
+  cards       DeckCard[]
+}
+
+model DeckCard {
+  userId  String
+  deckId  String
+  cardId  String
+  user    User    @relation(fields: [userId], references: [id])
+  deck    Deck    @relation(fields: [deckId], references: [id])
+  card    Cards    @relation(fields: [cardId], references: [id])
+  @@id([deckId, cardId, userId])  // Clé composite pour éviter les doublons
+}
+
+model UserCard {
+  userId  String
+  cardId  String
+  user    User    @relation(fields: [userId], references: [id])
+  card    Cards    @relation(fields: [cardId], references: [id])
+
+  @@id([userId, cardId])
+}
