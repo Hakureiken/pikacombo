@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import FlipCard from "../../components/FlipCard";
+import Image from "next/image";
 
 export default function ListCards() {
     const [toggle, setToggle] = useState<any>(false);
@@ -21,7 +22,8 @@ export default function ListCards() {
         evos: string[], 
         boosters: string[], 
         myCollection: boolean, 
-        myMiss: boolean
+        myMiss: boolean,
+        allCards: boolean
         }>
         ({ 
             categories: [], 
@@ -31,7 +33,8 @@ export default function ListCards() {
             evos: [], 
             boosters: [], 
             myCollection: false, 
-            myMiss: false 
+            myMiss: false,
+            allCards: true
         });
 
     // add/remove category from the filter
@@ -39,11 +42,15 @@ export default function ListCards() {
         setFilters((prevFilters: any) => {
 
             if (category === "myCollection") {
-                return { ...prevFilters, myCollection: !filters.myCollection}
+                return { ...prevFilters, myCollection: !filters.myCollection, myMiss: false, allCards: false}
             }
             if (category === "myMiss") {
-                return { ...prevFilters, myMiss: !filters.myMiss}
+                return { ...prevFilters, myMiss: !filters.myMiss, myCollection: false, allCards: false}
             }
+            if (category === "allCards") {
+                return { ...prevFilters, allCards: !filters.allCards, myCollection: false, myMiss: false}
+            }
+
 
             if (category.includes("Crown") || category.includes("None") || category.includes("Diamond") || category.includes("Star") || category.includes("Shiny") ) {
                 const newRarities = prevFilters.rarities.includes(category)
@@ -90,9 +97,7 @@ export default function ListCards() {
         window.location.reload()
     };
 
-    const fetchCards = useCallback(async (pageParam = page, reset = false) => {
-        console.log("________test________");
-        
+    const fetchCards = useCallback(async (pageParam = page, reset = false) => {        
         const res = await fetch(`/api/infiniteFilterCards`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -117,7 +122,6 @@ export default function ListCards() {
         if (pageParam >= data.totalPages) {
             setHasMore(false);
         }
-        console.log(filters);
 
     },[filters, page]);
 
@@ -130,45 +134,93 @@ export default function ListCards() {
     return (
         <>
             {/* filters */}
-            <div className="flex gap-4 justify-evenly" key={"allCards"}>
-                <div key={"filters"} className="w-[22%] flex flex-wrap sticky top-[80px] m-4 h-[calc(100vh-80px)]">
+            <div className="flex gap-4 justify-between" key={"allCards"}>
+                <div key={"filters"} className="border-r-[#ece8fb] border-r-[2px] w-[300px] flex flex-wrap sticky top-[60px] p-4 h-[calc(100vh-60px)] bg-[#fcfcfc] content-start">
                     {/* Barre de recherche */}
                     <input
-                        className="w-full h-[40px] rounded-[10px] border-solid border-[1px] border-[#000000] px-[10px]"
+                        className="w-full h-[40px] rounded-[10px] border-solid border-[1px] border-[#020202] px-[10px]"
                         type="text"
                         placeholder="Rechercher une carte..."
                         value={filters.search}
                         onChange={(e) => setFilters({ ...filters, search: e.target.value })}
                     />
-                    <label key="myCollection" style={{ marginRight: "10px" }}>
-                        <input
-                        type="checkbox"
-                        checked={filters.myCollection}
-                        onChange={() => handleFilterChange("myCollection")}
-                        />
-                        Afficher ma Collection
-                    </label>
-                    <label key="myMiss" style={{ marginRight: "10px" }}>
-                        <input
-                        type="checkbox"
-                        checked={filters.myMiss}
-                        onChange={() => handleFilterChange("myMiss")}
-                        />
-                        Afficher les cartes non possédés
-                    </label>
+                    {/* filtre possédé ou non */}
+                    <div className="h-fit w-full flex">
+                        <label key="myCollection">
+                            <input
+                            type="radio"
+                            name="cardsFilter"
+                            checked={filters.myCollection}
+                            onChange={() => handleFilterChange("myCollection")}
+                            />
+                            Possédées
+                        </label>
+                    </div>
+                    <div className="h-[fit] w-full flex">
+                        <label key="myMiss">
+                            <input
+                            type="radio"
+                            name="cardsFilter"
+                            checked={filters.myMiss}
+                            onChange={() => handleFilterChange("myMiss")}
+                            />
+                            Non possédées
+                        </label>
+                    </div>
+                    <div className="h-[fit] w-full flex">
+                        <label key="allCards">
+                            <input
+                            type="radio"
+                            name="cardsFilter"
+                            checked={filters.allCards}
+                            onChange={() => handleFilterChange("allCards")}
+                            />
+                            Toutes les cartes
+                        </label>
+                    </div>
                     {/* Filtres par catégories (plusieurs possibles) */}
-                    <div>
+                    <div className="flex flex-wrap justify-evenly h-fit gap-[16px]">
                         {types.map((category: any) => (
-                            <label key={category.name} style={{ marginRight: "10px" }}>
+                            <label key={category.name} className="activeFilter h-fit text-center hover:cursor-pointer">
                                 <input
                                 type="checkbox"
                                 checked={filters.categories.includes(category.name)}
                                 onChange={() => handleFilterChange(category.name)}
+                                className="hidden"
                                 />
-                                {category.name}
+                                <div className="flex justify-center items-center rounded-full size-[40px] border">
+                                    <Image 
+                                        src={`/images/type/${category.name}.png`}
+                                        alt={category.name}
+                                        width={20}
+                                        height={20}
+                                    />
+                                </div>
+                                000 {/* à voir si on met le cumule de carte ou non */}
                             </label>
                         ))}
-                        {["Trainer - Item", "Trainer - Supporter" ].map((evo) => (
+                        {/* Filtres par rareté (plusieurs possibles) */}
+                        <div className="flex h-fit flex-wrap justify-between">
+                            {rarities.map((rarity: any) => (
+                                <label key={rarity.name} className="w-[45%] flex justify-start">
+                                    <input
+                                    type="checkbox"
+                                    checked={filters.rarities.includes(rarity.name)}
+                                    onChange={() => handleFilterChange(rarity.name)}
+                                    />
+                                    <div className="relative h-[20px] w-[60px]">
+                                        <Image 
+                                            src={rarity.image}
+                                            alt={rarity.name}
+                                            fill
+                                            className="object-contain"
+                                        />
+                                    </div>
+                                </label>
+                            ))}
+                        </div>
+                        {/* Trainer - Item", "Trainer - Supporter -> ajouter ceci dans le tableau ci-dessous */}
+                        {[""].map((evo) => (
                             <label key={evo} style={{ marginRight: "10px" }}>
                                 <input
                                 type="checkbox"
@@ -181,7 +233,7 @@ export default function ListCards() {
                     </div>
 
                     {/* Filtres par boosters (plusieurs possibles) */}
-                    <div>
+                    <div className="flex h-fit flex-wrap">
                         {boosters.map((boosters: any) => (
                             <label key={boosters.id} style={{ marginRight: "10px" }}>
                                 <input
@@ -194,19 +246,6 @@ export default function ListCards() {
                         ))}
                     </div>
 
-                    {/* Filtres par rareté (plusieurs possibles) */}
-                    <div>
-                        {rarities.map((rarity: any) => (
-                            <label key={rarity.name} style={{ marginRight: "10px" }}>
-                                <input
-                                type="checkbox"
-                                checked={filters.rarities.includes(rarity.name)}
-                                onChange={() => handleFilterChange(rarity.name)}
-                                />
-                                {rarity.name}
-                            </label>
-                        ))}
-                    </div>
                 </div> 
 
                 {/* Affichage des cartes filtrées */}

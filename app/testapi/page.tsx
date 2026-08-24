@@ -2,7 +2,8 @@ import { create } from "domain";
 import { connect } from "http2";
 
 const { PrismaClient } = require('@prisma/client');
-const prisma = new PrismaClient({log: ['query', 'info', 'warn', 'error'],});
+const prisma = new PrismaClient();
+// {log: ['query', 'info', 'warn', 'error'],}
 // const prisma = new PrismaClient();
 
 async function storeSetsPokemon() {
@@ -103,6 +104,7 @@ async function storeDetailledDataPokemon() {
         const detailledCard = await response.json();
         // detailledCard?.attacks?.map((data:{cost: any; name: any; effect: any; damage: any;})=> console.log(data.name,data.cost));
         console.log("_______detailledCard_______");
+        console.log(detailledCard);
         
         if (updateDataPokemon) {
             // check puis creation si besoin des attaques
@@ -191,7 +193,8 @@ async function storeDetailledDataPokemon() {
                                     name: detailledCard?.rarity
                                 },
                                 create: {
-                                    name: detailledCard?.rarity
+                                    name: detailledCard?.rarity,
+                                    image: `/images/rarity/${detailledCard?.rarity.replace(/\s+/g, "_")}.png`
                                 }
                             }
                         } : undefined,

@@ -1,4 +1,0 @@
--- AlterTable
-ALTER TABLE "Sets" ALTER COLUMN "logo" SET DEFAULT '',
-ALTER COLUMN "name" SET DEFAULT '',
-ALTER COLUMN "symbol" SET DEFAULT '';

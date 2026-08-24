@@ -19,8 +19,8 @@ export async function POST(req: NextRequest) {
             userId: session?.user?.id
         }
     })
-    console.log(filters, session);
-    console.log(user);
+    console.log(filters);
+    // console.log(user);
     
     // construction du where de la requête
     const where:any = {}
@@ -64,6 +64,11 @@ export async function POST(req: NextRequest) {
             }
         }
     }
+    if (filters.allCards) {
+        where.userCard = {}
+    }
+    console.log(where);
+    
 
     const cards = await prisma.cards.findMany({
         skip: (page - 1) * limit,

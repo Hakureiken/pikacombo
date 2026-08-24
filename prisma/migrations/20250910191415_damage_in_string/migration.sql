@@ -1,3 +1,0 @@
--- AlterTable
-ALTER TABLE "Attack" ALTER COLUMN "damage" SET DEFAULT '',
-ALTER COLUMN "damage" SET DATA TYPE TEXT;
