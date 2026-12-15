@@ -103,8 +103,6 @@ async function storeDetailledDataPokemon() {
         // const response = await fetch('https://api.tcgdex.net/v2/en/sets/A1/123');
         const detailledCard = await response.json();
         // detailledCard?.attacks?.map((data:{cost: any; name: any; effect: any; damage: any;})=> console.log(data.name,data.cost));
-        console.log("_______detailledCard_______");
-        console.log(detailledCard);
         
         if (updateDataPokemon) {
             // check puis creation si besoin des attaques
@@ -148,15 +146,6 @@ async function storeDetailledDataPokemon() {
                             } 
                         } : undefined,
                         boosters: {
-                            // connectOrCreate: detailledCard?.boosters?.map((booster:any) => ({
-                            //     where: {
-                            //         id: booster.id
-                            //     },
-                            //     create: {
-                            //         id: booster?.id,
-                            //         name: booster?.name
-                            //     }
-                            // })) ?? []
                             connectOrCreate: {
                                 where: {
                                     id: detailledCard?.set?.id

@@ -41,7 +41,8 @@ export async function PATCH(req: NextRequest) {
     }
 
     const userCards = await prisma.userCard.findMany()
-
+    console.log(toggle);
+    
     return NextResponse.json({
         message: "ajout de toutes les cartes réussit",
         toggle,

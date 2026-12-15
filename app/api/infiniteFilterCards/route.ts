@@ -19,6 +19,7 @@ export async function POST(req: NextRequest) {
             userId: session?.user?.id
         }
     })
+    console.log("filtres");
     console.log(filters);
     // console.log(user);
     
@@ -50,6 +51,11 @@ export async function POST(req: NextRequest) {
             { attacks: { some: { effect: { contains: filters.search, mode: "insensitive" } } } },
         ];
     }
+    if (filters.evos?.length) {
+        where.trainerType = {
+            in: filters.evos
+        }
+    }
     if (filters.myCollection) {
         where.userCard = {
             some: {
@@ -67,9 +73,10 @@ export async function POST(req: NextRequest) {
     if (filters.allCards) {
         where.userCard = {}
     }
+    console.log("where");
+    
     console.log(where);
     
-
     const cards = await prisma.cards.findMany({
         skip: (page - 1) * limit,
         take: limit,

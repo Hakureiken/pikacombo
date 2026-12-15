@@ -4,7 +4,6 @@ import Image from "next/image";
 
 const FlipCard = (props: any) => {
     const [isFlipped, setIsFlipped] = useState(false);
-    const [isOwned, setIsOwned] = useState(props.isOwned)
         
     // swap face of the card
     const handleFlip = () => {
@@ -21,20 +20,20 @@ const FlipCard = (props: any) => {
         const res = await fetch("/api/collection", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ userId, cardId, isOwned }),
+            body: JSON.stringify({ userId, cardId, isOwned: props.isOwned }),
         });
         
         if (res) {
             const message = await res.json()
-            setIsOwned(!isOwned)
             console.log(message.message); // à convertir en petite pop-up qui prévient que c'est bien enregistré
+            await props.refreshCards();
         }
     }
 
     return (
         <>
             {/* collection of cards */}
-            <div className="flex min-w-200 flex-col">
+            <div className={`flex min-w-200 flex-col p-[8px] rounded-[0.7em] border border-[#e9e6f7] bg-[#fcfcfc] ${props.isOwned ? "shadow-[0_0_10px_#8164dc]" : "grayscale-[70%]"}`}>
                 <div className="flex items-center justify-center h-80">
                     <div
                     className="relative w-52 h-80 cursor-pointer perspective-1000"
@@ -46,7 +45,7 @@ const FlipCard = (props: any) => {
                             }`}
                         >
                             {/* Recto */}
-                            <div className={`${isOwned ? "border-blue-500": "border-red-500"} border-2 border-solid absolute w-full h-full flex items-center justify-center rounded-[0.7em] shadow-lg backface-hidden`}>
+                            <div className="border-2 border-solid absolute w-full h-full flex items-center justify-center rounded-[0.7em] shadow-lg backface-hidden">
                                 <Image fill src={`${props.cards.image}/high.webp`} alt={props.cards.name} key={props.cards.id} sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" priority={false} loading="lazy" />
                             </div>
 
@@ -70,17 +69,17 @@ const FlipCard = (props: any) => {
                     </div>
                 </div>
                 {
-                    isOwned ? 
+                    props.isOwned ? 
                     <form onSubmit={handleSubmit} action="" method="post">
                         <button className=" w-full text-center" type="submit">Retirer à la Collection.</button>
-                        <input type="hidden" name="isOwned" value={isOwned} />
+                        <input type="hidden" name="isOwned" value={props.isOwned} />
                         <input type="hidden" name="userId" value={props.session} />
                         <input type="hidden" name="cardId" value={props.cards.id} />
                     </form> 
                     :
                     <form onSubmit={handleSubmit} action="" method="post">
                         <button className=" w-full text-center" type="submit">Ajouter à la Collection.</button>
-                        <input type="hidden" name="isOwned" value={isOwned} />
+                        <input type="hidden" name="isOwned" value={props.isOwned} />
                         <input type="hidden" name="userId" value={props.session} />
                         <input type="hidden" name="cardId" value={props.cards.id} />
                     </form>

@@ -25,10 +25,10 @@ export default function RootLayout({ children}: Readonly<{ children: React.React
   return (
     <html lang="fr">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased text-[hsl(233.62deg_28.14%_32.75%)]`}
       >
         <SessionProvider>
-          <nav className="border-b-[#ece8fb] border-b-[2px] flex justify-between items-center h-[60px] px-4 sticky top-0 z-50 text-[hsl(233.62deg_28.14%_32.75%)] bg-[#fcfcfc]">
+          <nav className="border-b-[#ece8fb] border-b-[2px] flex justify-between items-center h-[60px] px-10 sticky top-0 z-50 bg-[#fcfcfc]">
             <div>
               <Image
               src="/images/logo.png"
